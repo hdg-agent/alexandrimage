@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alexandrie</title>
+<style>
+:root{
+  --bg:#12110f;--bg2:#1a1916;--bg3:#24221e;--line:#2f2c27;--fg:#ece6da;--mut:#a39b8c;--dim:#6f685d;
+  --gold:#d6b46a;--gold-bg:rgba(214,180,106,.12);
+  --serif:"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Inter,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 var(--sans)}
+a{color:inherit}
+button{font:inherit;color:inherit}
+/* top bar */
+.bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:18px;padding:12px 28px;background:rgba(18,17,15,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font:600 22px/1 var(--serif);letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+.brand small{display:block;font:11px var(--sans);color:var(--dim);letter-spacing:.12em;text-transform:uppercase;margin-top:4px}
+.search{flex:1;max-width:640px;position:relative}
+.search input{width:100%;padding:10px 14px 10px 38px;border-radius:999px;border:1px solid var(--line);background:var(--bg2);color:var(--fg);font:15px var(--sans)}
+.search input:focus{outline:none;border-color:var(--gold)}
+.search input{padding-right:120px}
+.mode{position:absolute;right:5px;top:50%;transform:translateY(-50%);display:flex;background:var(--bg);border-radius:999px;padding:2px}
+.mode button{border:0;background:none;color:var(--dim);padding:4px 10px;border-radius:999px;cursor:pointer;font-size:12px}
+.mode button.on{background:var(--bg3);color:var(--gold)}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.5}
+.nav{display:flex;gap:4px;margin-left:auto}
+.nav button{background:none;border:1px solid transparent;border-radius:999px;padding:7px 14px;cursor:pointer;color:var(--mut)}
+.nav button:hover{color:var(--fg)}.nav button.on{border-color:var(--line);color:var(--fg);background:var(--bg2)}
+.nav .count{color:var(--gold)}
+main{padding:0 28px 80px}
+/* home */
+.hero{padding:56px 0 26px}
+.hero h1{font:400 44px/1.1 var(--serif);margin:0 0 12px;max-width:900px}
+.hero h1 em{color:var(--gold);font-style:italic}
+.hero p{color:var(--mut);margin:0;max-width:640px}
+.salles{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px;margin:26px 0 46px}
+.salle{background:var(--bg2);border:1px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;transition:border-color .15s,transform .15s}
+.salle:hover{border-color:var(--gold);transform:translateY(-2px)}
+.collage{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:1fr 1fr;height:210px;gap:2px;background:var(--bg)}
+.collage div{background:var(--bg3) center/cover no-repeat}
+.collage div:first-child{grid-row:span 2}
+.salle .meta{padding:14px 16px;display:flex;justify-content:space-between;align-items:baseline}
+.salle h3{font:500 21px var(--serif);margin:0}
+.salle span{color:var(--mut);font-size:13px}
+h2.sec{font:400 24px var(--serif);margin:0 0 14px;display:flex;align-items:baseline;gap:14px}
+h2.sec small{font:13px var(--sans);color:var(--mut)}
+/* room header + filters */
+.room{padding:30px 0 12px;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.room h1{font:400 38px/1.1 var(--serif);margin:0}
+.room .stat{color:var(--mut);padding-bottom:6px}
+.tabs{margin-left:auto;display:flex;gap:4px;padding-bottom:4px}
+.tabs button,.sortb{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--mut)}
+.tabs button.on{color:var(--bg);background:var(--gold);border-color:var(--gold)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0 16px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.fsel{position:relative}
+.fsel > button{background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:6px 12px;cursor:pointer;color:var(--mut)}
+.fsel > button.set{color:var(--gold);border-color:var(--gold);background:var(--gold-bg)}
+.pop{position:absolute;top:38px;left:0;z-index:15;width:270px;max-height:360px;overflow:auto;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:8px;box-shadow:0 20px 40px rgba(0,0,0,.5);display:none}
+.pop.open{display:block}
+.pop input{width:100%;padding:6px 9px;margin-bottom:6px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--fg)}
+.pop div{display:flex;justify-content:space-between;padding:4px 8px;border-radius:7px;cursor:pointer;font-size:13px}
+.pop div:hover{background:var(--bg3)}.pop div.on{color:var(--gold)}
+.pop div span:last-child{color:var(--dim)}
+.dots{display:flex;gap:5px;margin-left:6px}
+.dots i{width:18px;height:18px;border-radius:50%;cursor:pointer;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.dots i.on{border-color:var(--gold)}
+.clear{background:none;border:0;color:var(--gold);cursor:pointer;margin-left:4px}
+.spacer{flex:1}
+select.sortb{appearance:none}
+/* justified gallery */
+.gallery{display:flex;flex-direction:column;gap:8px}
+.row{display:flex;gap:8px}
+.tile{position:relative;border-radius:8px;overflow:hidden;cursor:zoom-in;background:var(--bg3);flex:none}
+.tile img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .25s,transform .4s}
+.tile img.ld{opacity:1}
+.tile:hover img{transform:scale(1.03)}
+.tile:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.tile .cap{position:absolute;inset:auto 0 0 0;padding:26px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.8));font-size:12px;opacity:0;transition:opacity .2s}
+.tile:hover .cap{opacity:1}
+.tile .cap b{font:500 14px var(--serif);display:block}
+.badge{position:absolute;top:8px;right:8px;background:rgba(0,0,0,.6);border-radius:999px;padding:1px 8px;font-size:11px;color:var(--fg)}
+.fav-mark{position:absolute;top:8px;left:8px;color:var(--gold);font-size:15px;text-shadow:0 1px 3px #000}
+.more{display:block;margin:30px auto;background:var(--bg2);border:1px solid var(--line);border-radius:999px;padding:9px 22px;cursor:pointer;color:var(--mut)}
+.empty{color:var(--mut);text-align:center;padding:80px 0;font:20px var(--serif)}
+.strip-h{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;margin-bottom:34px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+html{scrollbar-color:var(--line) var(--bg)}
+.help{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center}
+.help.open{display:flex}
+.help div{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:22px 26px;min-width:300px}
+.help h3{font:400 22px var(--serif);margin:0 0 12px}
+.help kbd{display:inline-block;min-width:26px;text-align:center;background:var(--bg3);border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-right:10px;font:12px var(--sans)}
+.help p{margin:6px 0;color:var(--mut)}
+.strip-h .tile{flex:none}
+/* atlas */
+.atlas{overflow:auto;border:1px solid var(--line);border-radius:12px;max-height:calc(100vh - 260px)}
+.atlas table{border-collapse:separate;border-spacing:2px}
+.atlas th{position:sticky;background:var(--bg);font:12px var(--sans);color:var(--mut);font-weight:400;z-index:2}
+.atlas thead th{top:0;height:110px;vertical-align:bottom;padding:4px}
+.atlas thead th div{writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap}
+.atlas tbody th{left:0;text-align:right;padding-right:8px;white-space:nowrap}
+.atlas td{width:58px;height:58px;padding:0;background:var(--bg2);border-radius:4px;cursor:pointer;position:relative}
+.atlas td img{width:58px;height:58px;object-fit:cover;border-radius:4px;display:block}
+.atlas td:hover{outline:2px solid var(--gold)}
+.atlas td span{position:absolute;bottom:1px;right:3px;font-size:10px;color:#fff;text-shadow:0 0 3px #000}
+/* viewer */
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,9,8,.97);display:none;grid-template-columns:minmax(0,1fr) 420px}
+.lb.open{display:grid}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;padding:28px;min-height:0}
+.stage img{max-width:100%;max-height:calc(100vh - 56px);object-fit:contain;border-radius:6px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.arrow{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:rgba(26,25,22,.8);cursor:pointer;font-size:20px}
+.arrow.l{left:18px}.arrow.r{right:18px}
+.side{background:var(--bg2);border-left:1px solid var(--line);overflow:auto;padding:22px 22px 40px}
+.side .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.side h2{font:400 26px/1.15 var(--serif);margin:0}
+.side .kind{color:var(--gold);font-size:12px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:6px}
+.x{background:none;border:0;font-size:26px;cursor:pointer;color:var(--mut);line-height:1}
+blockquote{margin:16px 0;padding:14px 16px;border-left:2px solid var(--gold);background:var(--bg);border-radius:0 10px 10px 0;font:15px/1.6 var(--serif);color:#ddd5c6}
+mark{background:var(--gold-bg);color:var(--gold);border-radius:3px;padding:0 2px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.acts button,.acts a{background:var(--bg3);border:1px solid var(--line);border-radius:999px;padding:6px 13px;cursor:pointer;text-decoration:none;font-size:13px}
+.acts .on{color:var(--gold);border-color:var(--gold)}
+.anat{display:grid;grid-template-columns:86px 1fr;gap:7px 10px;font-size:13px;margin-bottom:18px}
+.anat dt{color:var(--dim)}.anat dd{margin:0}
+.anat dd button{background:none;border:0;border-bottom:1px dashed var(--dim);padding:0;cursor:pointer;color:var(--fg)}
+.remix select,.remix input{width:100%;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:7px;padding:5px 7px;font:inherit;font-size:13px}
+.anat dd button:hover{color:var(--gold);border-color:var(--gold)}
+.sw{display:flex;gap:4px}.sw i{width:26px;height:16px;border-radius:4px}
+h4{font:500 12px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin:20px 0 8px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.strip div{aspect-ratio:1;border-radius:6px;background:var(--bg3) center/cover;cursor:pointer;border:2px solid transparent}
+.strip div.cur{border-color:var(--gold)}
+.foot{color:var(--dim);font-size:12px;margin-top:18px;word-break:break-all}
+/* shelf */
+.shelf{position:fixed;top:0;right:0;bottom:0;width:380px;z-index:40;background:var(--bg2);border-left:1px solid var(--line);transform:translateX(100%);transition:transform .2s;padding:20px;overflow:auto}
+.shelf.open{transform:none}
+.shelf .it{display:grid;grid-template-columns:70px 1fr;gap:10px;margin-bottom:12px;cursor:pointer}
+.shelf .it div{aspect-ratio:1;background:var(--bg3) center/cover;border-radius:6px}
+.shelf .it p{margin:0;font-size:12px;color:var(--mut);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--gold);color:var(--bg);padding:8px 16px;border-radius:999px;z-index:60;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.nav button{white-space:nowrap}.search{min-width:220px}
+@media (max-width:1180px){.bar{flex-wrap:wrap;row-gap:8px}.nav{order:3;width:100%;margin-left:0;overflow-x:auto}}
+@media (max-width:900px){.lb{grid-template-columns:1fr;grid-template-rows:55vh 1fr}.side{border-left:0}.bar{padding:10px 14px;gap:10px}main{padding:0 14px 60px}.hero h1{font-size:32px}.brand small{display:none}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="brand" id="home">Alexandrie<small>bibliothèque d'images</small></div>
+  <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" type="search" placeholder="Chercher un prompt, un style, une ambiance…  ( / )" autocomplete="off">
+    <span class="mode" id="mode" title="Mots : cherche les mots dans les prompts. Idée : cherche les images proches par le sens (CLIP)."><button data-m="0">Mots</button><button data-m="1">Idée</button></span></label>
+  <div class="nav" id="nav"></div>
+</div>
+<main id="main"></main>
+<div class="lb" id="lb">
+  <div class="stage"><button class="arrow l" id="prev" aria-label="Image précédente">‹</button><img id="big" alt=""><button class="arrow r" id="next" aria-label="Image suivante">›</button></div>
+  <div class="side" id="side"></div>
+</div>
+<aside class="shelf" id="shelf"></aside>
+<div class="toast" id="toast"></div>
+<div class="help" id="help"><div><h3>Raccourcis</h3>
+  <p><kbd>/</kbd>chercher</p><p><kbd>←</kbd><kbd>→</kbd>image précédente / suivante</p><p><kbd>F</kbd>ajouter à l'étagère</p>
+  <p><kbd>C</kbd>copier le prompt</p><p><kbd>R</kbd>remixer le prompt</p><p><kbd>Échap</kbd>fermer</p><p><kbd>?</kbd>cette aide</p></div></div>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nice = s => String(s ?? "").replace(/_/g, " ");
+const fmt = n => Number(n).toLocaleString("fr-FR");
+const api = (path, params) => fetch(path + (params ? "?" + new URLSearchParams(params) : "")).then(r => r.json());
+const FLABEL = {type:"Type",style:"Style",theme:"Thème",palette:"Palette",mood:"Ambiance",lighting:"Lumière",framing:"Cadrage",detail:"Détail",colour:"Couleur"};
+const SWATCH = {red:"#c94a43",orange:"#d9823e",yellow:"#d8bd45",green:"#5c9a56",cyan:"#3aa6ae",blue:"#3f6fc9",purple:"#8458c4",pink:"#d05c9c",white:"#eeeae2",grey:"#8d8a84",black:"#1e1d1b"};
+
+// ---------- state & routing (all state lives in the URL hash) ----------
+const S = {sem:0, salle:"", q:"", tab:"galerie", sort:"random", series:1, f:{}, seed:1, cards:[], total:0, images:0, facets:{}};
+function readHash(){
+  const h = new URLSearchParams(location.hash.slice(1));
+  S.salle = h.get("salle") || ""; S.q = h.get("q") || ""; S.sem = h.get("sem") === "1" ? 1 : 0; S.tab = h.get("tab") || "galerie";
+  S.sort = h.get("sort") || "random"; S.series = h.get("series") === "0" ? 0 : 1; S.seed = +(h.get("seed") || 1);
+  S.f = {}; for (const k in FLABEL) if (h.get(k)) S.f[k] = h.get(k);
+}
+function go(patch, replace){
+  Object.assign(S, patch);
+  const h = new URLSearchParams();
+  if (S.salle) h.set("salle", S.salle); if (S.q) h.set("q", S.q); if (S.sem) h.set("sem", "1");
+  if (S.tab !== "galerie") h.set("tab", S.tab); if (S.sort !== "random") h.set("sort", S.sort);
+  if (!S.series) h.set("series", "0"); if (S.seed !== 1) h.set("seed", S.seed);
+  for (const [k, v] of Object.entries(S.f)) if (v) h.set(k, v);
+  const url = "#" + h;
+  if (replace) history.replaceState(null, "", url); else history.pushState(null, "", url);
+  render();
+}
+window.addEventListener("popstate", () => { closeViewer(); readHash(); render(); });
+
+// ---------- shelf (favourites in localStorage) ----------
+const shelf = (() => { try { return JSON.parse(localStorage.getItem("alexandrie.shelf") || "{}"); } catch { return {}; } })();
+function saveShelf(){ try { localStorage.setItem("alexandrie.shelf", JSON.stringify(shelf)); } catch {} navBar(); }
+function toast(t){ const e = $("#toast"); e.textContent = t; e.classList.add("on"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("on"), 1400); }
+
+// ---------- top nav ----------
+let SALLES = [];
+function navBar(){
+  const n = Object.keys(shelf).length;
+  $("#nav").innerHTML = SALLES.map(s => `<button data-s="${s.key}" class="${S.salle === s.key ? "on" : ""}">${esc(s.name)}</button>`).join("")
+    + `<button data-shelf="1">Étagère <span class="count">${n || ""}</span></button>`;
+}
+$("#nav").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.shelf) return openShelf();
+  go({salle: b.dataset.s, q: "", f: {}, tab: "galerie", seed: 1});
+};
+$("#mode").onclick = e => { const b = e.target.closest("button"); if (!b) return; e.preventDefault(); go({sem: +b.dataset.m}, true); };
+$("#home").onclick = () => { $("#q").value = ""; go({salle: "", q: "", f: {}, tab: "galerie"}); };
+
+// ---------- render ----------
+function render(){
+  $("#q").value = S.q;
+  document.querySelectorAll("#mode button").forEach(b => b.classList.toggle("on", +b.dataset.m === S.sem));
+  navBar();
+  if (!S.salle && !S.q && !Object.keys(S.f).length) return renderHome();
+  return renderRoom();
+}
+
+async function renderHome(){
+  const info = await api("/api/info");
+  $("#main").innerHTML = `<section class="hero"><h1>Une bibliothèque de <em>${fmt(info.full_frame)}</em> images, et le prompt de chacune.</h1>
+    <p>${fmt(info.series)} prompts, chacun décliné en six variations. Parcourez les salles, cherchez par mot, par style ou par ambiance, et gardez sur votre étagère les prompts qui vous serviront plus tard.</p></section>
+    <div class="salles">${SALLES.map(s => `<div class="salle" data-s="${s.key}"><div class="collage">${s.covers.slice(0, 5).map(c => `<div style="background-image:url('${c.thumb}')"></div>`).join("")}</div>
+      <div class="meta"><h3>${esc(s.name)}</h3><span>${fmt(s.count)} images</span></div></div>`).join("")}</div>
+    <div id="parcours"></div>
+    <h2 class="sec">Au hasard <small>une image par série</small></h2><div class="gallery" id="gal"></div><button class="more" id="more">Afficher plus</button>`;
+  $("#main").querySelectorAll(".salle").forEach(el => el.onclick = () => go({salle: el.dataset.s, f: {}, tab: "galerie"}));
+  S.seed = S.seed === 1 ? Math.floor(Math.random() * 1e9) + 2 : S.seed;
+  renderParcours();
+  await loadCards(false, {salle: "", sort: "random"});
+}
+
+async function renderRoom(){
+  const s = SALLES.find(x => x.key === S.salle);
+  const title = S.q ? `« ${esc(S.q)} »` : (s ? esc(s.name) : "Toute la collection");
+  $("#main").innerHTML = `<div class="room"><h1>${title}</h1><div class="stat" id="stat"></div>
+      <div class="tabs">${s && s.key !== "elements" ? `<button data-t="galerie" class="${S.tab === "galerie" ? "on" : ""}">Galerie</button><button data-t="atlas" class="${S.tab === "atlas" ? "on" : ""}">Atlas</button>` : ""}</div></div>
+    <div class="filters" id="filters"></div><div id="body"></div>`;
+  $("#main").querySelectorAll(".tabs button").forEach(b => b.onclick = () => go({tab: b.dataset.t}));
+  if (S.tab === "atlas" && s) return renderAtlas();
+  $("#body").innerHTML = `<div class="gallery" id="gal"></div><button class="more" id="more">Afficher plus</button>`;
+  await loadCards(false);
+}
+
+function renderFilters(){
+  const keys = ["type", "style", "theme", "palette", "mood", "lighting", "framing", "detail"];
+  const cols = (S.facets.colour || []).map(([v]) => v);
+  $("#filters").innerHTML = keys.filter(k => (S.facets[k] || []).length > 1 || S.f[k]).map(k =>
+      `<div class="fsel" data-k="${k}"><button class="${S.f[k] ? "set" : ""}">${S.f[k] ? esc(nice(S.f[k])) : FLABEL[k]} ▾</button><div class="pop"></div></div>`).join("")
+    + `<span class="dots">${Object.keys(SWATCH).filter(c => cols.includes(c) || S.f.colour === c).map(c => `<i data-c="${c}" title="${c}" class="${S.f.colour === c ? "on" : ""}" style="background:${SWATCH[c]}"></i>`).join("")}</span>`
+    + (Object.keys(S.f).length ? `<button class="clear" id="clr">Tout effacer</button>` : "")
+    + `<span class="spacer"></span>
+       <label style="color:var(--mut);font-size:13px"><input type="checkbox" id="ser" ${S.series ? "checked" : ""}> une image par série</label>
+       <select class="sortb" id="sort"><option value="random">Ordre : aléatoire</option><option value="new">Plus récentes</option><option value="old">Plus anciennes</option><option value="align">Fidélité au prompt</option></select>`;
+  $("#sort").value = S.sort;
+  $("#sort").onchange = e => go({sort: e.target.value}, true);
+  $("#ser").onchange = e => go({series: e.target.checked ? 1 : 0}, true);
+  const clr = $("#clr"); if (clr) clr.onclick = () => go({f: {}});
+  $("#filters").querySelectorAll(".dots i").forEach(i => i.onclick = () => go({f: {...S.f, colour: S.f.colour === i.dataset.c ? "" : i.dataset.c}}));
+  $("#filters").querySelectorAll(".fsel").forEach(el => {
+    const k = el.dataset.k, pop = el.querySelector(".pop");
+    el.querySelector("button").onclick = ev => {
+      ev.stopPropagation();
+      const open = pop.classList.contains("open");
+      document.querySelectorAll(".pop.open").forEach(p => p.classList.remove("open"));
+      if (open) return;
+      const items = S.facets[k] || [];
+      pop.innerHTML = (items.length > 10 ? `<input placeholder="Filtrer…">` : "")
+        + (S.f[k] ? `<div data-v="" class="on"><span>× retirer le filtre</span><span></span></div>` : "")
+        + items.map(([v, n]) => `<div data-v="${esc(v)}" class="${S.f[k] === v ? "on" : ""}"><span>${esc(nice(v))}</span><span>${fmt(n)}</span></div>`).join("");
+      pop.classList.add("open");
+      const inp = pop.querySelector("input");
+      if (inp) { inp.focus(); inp.oninput = () => pop.querySelectorAll("div[data-v]").forEach(d => d.style.display = d.textContent.toLowerCase().includes(inp.value.toLowerCase()) ? "" : "none"); inp.onclick = e => e.stopPropagation(); }
+      pop.querySelectorAll("div[data-v]").forEach(d => d.onclick = () => go({f: {...S.f, [k]: d.dataset.v}}));
+    };
+  });
+}
+document.addEventListener("click", () => document.querySelectorAll(".pop.open").forEach(p => p.classList.remove("open")));
+
+// ---------- data loading + justified layout ----------
+let loading = 0, resetting = false;
+async function loadCards(append, override){
+  // A new view clears the old cards at once, so infinite scroll cannot append to them, and no
+  // "load more" may supersede a pending reset (it would page past the new results).
+  if (!append) { S.cards = []; S.total = 0; resetting = true; } else if (resetting) return;
+  const my = ++loading;
+  const params = {q: S.q, sem: S.sem, salle: S.salle, sort: S.sort, seed: S.seed, series: S.series, offset: append ? S.cards.length : 0, limit: 90, ...(append ? {nofacets: 1} : {}), ...S.f, ...(override || {})};
+  const r = await api("/api/search", params);
+  if (my !== loading) return;
+  if (!append) resetting = false;
+  S.total = r.total; S.images = r.images; if (!append) S.facets = r.facets;
+  const base = append ? S.cards.length : 0;
+  r.cards.forEach((c, k) => c.n = base + k);
+  S.cards = append ? S.cards.concat(r.cards) : r.cards;
+  if (!append && $("#filters")) renderFilters();
+  const stat = $("#stat");
+  if (stat) stat.textContent = r.semantic ? `classées par proximité de sens · ${fmt(r.total)} ${S.series ? "séries" : "images"}`
+    : (r.semantic_requested && S.q ? "recherche par idée indisponible (lancer assetlib textserver) · " : "")
+      + (S.series ? `${fmt(r.total)} séries · ${fmt(r.images)} images` : `${fmt(r.images)} images`);
+  const so = $("#sort"); if (so) so.style.display = r.semantic ? "none" : "";
+  layout(append ? r.cards : S.cards, !append);
+  const more = $("#more");
+  if (more) { more.style.display = S.cards.length < S.total ? "block" : "none"; more.onclick = () => loadCards(true, override); }
+  if (!S.total && $("#gal")) $("#gal").innerHTML = `<div class="empty">Aucune image ne correspond. Essayez un autre mot ou retirez un filtre.</div>`;
+}
+
+let pending = [];  // cards not yet placed in a full row
+function layout(cards, reset){
+  const gal = $("#gal"); if (!gal) return;
+  if (reset) { gal.innerHTML = ""; pending = []; }
+  const W = gal.clientWidth, gap = 8, target = Math.max(170, Math.min(280, W / 5));
+  const lastRow = gal.lastElementChild;
+  if (lastRow && lastRow.dataset.partial) { pending = JSON.parse(lastRow.dataset.partial).concat(pending); lastRow.remove(); }
+  pending = pending.concat(cards);
+  let row = [];
+  const flush = (partial) => {
+    const ratios = row.map(c => c.w / c.h), sum = ratios.reduce((a, b) => a + b, 0);
+    const h = partial ? target : (W - gap * (row.length - 1)) / sum;
+    const el = document.createElement("div"); el.className = "row";
+    if (partial) el.dataset.partial = JSON.stringify(row);
+    row.forEach((c, k) => {
+      const t = document.createElement("div"); t.className = "tile"; t.dataset.n = c.n;
+      t.tabIndex = 0; t.setAttribute("role", "button"); t.setAttribute("aria-label", `${nice(c.subject || c.kind)}, ${nice(c.style)}`);
+      t.style.width = (ratios[k] * h) + "px"; t.style.height = h + "px"; t.style.background = c.colour || "";
+      t.innerHTML = `<img loading="lazy" decoding="async" src="${c.thumb}" alt="" onload="this.classList.add('ld')" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/medium/','/thumbs/')}">`
+        + (c.series_n > 1 && S.series ? `<span class="badge">×${c.series_n}</span>` : "")
+        + (shelfHas(c.i) ? `<span class="fav-mark">★</span>` : "")
+        + `<div class="cap"><b>${esc(nice(c.subject || c.kind))}</b>${esc(nice(c.style))} · ${esc(nice(c.kind))}</div>`;
+      el.appendChild(t);
+    });
+    gal.appendChild(el); row = [];
+  };
+  for (const c of pending) {
+    row.push(c);
+    const sum = row.reduce((a, x) => a + x.w / x.h, 0);
+    if ((W - gap * (row.length - 1)) / sum <= target) flush(false);
+  }
+  pending = [];
+  if (row.length) flush(true);
+}
+const shelfHas = i => Object.values(shelf).some(x => x.i === i);
+$("#main").addEventListener("click", e => { const t = e.target.closest(".tile[data-n]"); if (t) viewList(null, +t.dataset.n, true); });
+$("#main").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches(".tile")) { e.preventDefault(); e.target.click(); } });
+let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if ($("#gal")) layout(S.cards, true); }, 150); });
+// infinite scroll: observer + scroll fallback (an observer that is already intersecting never fires again)
+let busyMore = false;
+async function maybeMore(){
+  if (busyMore || !$("#gal") || !S.cards.length || S.cards.length >= S.total) return;
+  if (document.documentElement.scrollHeight - (scrollY + innerHeight) > 1400) return;
+  busyMore = true; try { await loadCards(true); } finally { busyMore = false; }
+}
+window.addEventListener("scroll", () => { requestAnimationFrame(maybeMore); }, {passive: true});
+new IntersectionObserver(es => { if (es[0].isIntersecting) maybeMore(); }, {rootMargin: "1200px"})
+  .observe(document.body.appendChild(Object.assign(document.createElement("div"), {id: "sentinel"})));
+
+// ---------- parcours: themed strips on the home page ----------
+const PARCOURS = [
+  ["mood", "mysterious", "Mystères"], ["lighting", "moonlight", "Au clair de lune"], ["mood", "cozy", "Douceur"],
+  ["lighting", "golden hour", "Heure dorée"], ["palette", "neon on black", "Néons"], ["mood", "epic", "Épique"],
+  ["palette", "pastel", "Pastels"], ["lighting", "dramatic rim light", "Contre-jours"], ["palette", "monochrome", "Monochromes"],
+];
+async function renderParcours(){
+  const el = $("#parcours"); if (!el) return;
+  const pick = PARCOURS.slice().sort(() => Math.random() - .5).slice(0, 3);
+  const rows = await Promise.all(pick.map(([k, v]) => api("/api/search", {[k]: v, sort: "align", limit: 14, series: 1})));
+  el.innerHTML = pick.map(([k, v, label], n) => `<h2 class="sec"><a href="#${k}=${encodeURIComponent(v)}" style="text-decoration:none">${label}</a>
+      <small>${esc(nice(k === "mood" ? "ambiance" : k === "lighting" ? "lumière" : "palette"))} · ${fmt(rows[n].images)} images</small></h2>
+    <div class="strip-h" data-n="${n}">${rows[n].cards.map((c, j) => `<div class="tile" data-j="${j}" style="width:${Math.round(220 * c.w / c.h)}px;height:220px;background:${c.colour}"><img loading="lazy" src="${c.thumb}" alt="" onload="this.classList.add('ld')"><div class="cap"><b>${esc(nice(c.subject))}</b>${esc(nice(c.style))}</div></div>`).join("")}</div>`).join("");
+  el.querySelectorAll(".strip-h").forEach(strip => strip.addEventListener("click", e => {
+    const t = e.target.closest(".tile"); if (!t) return; e.stopPropagation();
+    viewList(rows[+strip.dataset.n].cards, +t.dataset.j, false);
+  }));
+}
+
+// ---------- atlas ----------
+async function renderAtlas(){
+  $("#filters").innerHTML = `<span style="color:var(--mut)">Chaque case réunit un style et un thème. Le chiffre indique le nombre d'images, et un clic ouvre la galerie filtrée.</span>`;
+  const a = await api("/api/atlas", {salle: S.salle});
+  const m = {}; a.cells.forEach(c => m[c.style + "|" + c.theme] = c);
+  $("#body").innerHTML = `<div class="atlas"><table><thead><tr><th></th>${a.themes.map(t => `<th><div>${esc(nice(t))}</div></th>`).join("")}</tr></thead><tbody>
+    ${a.styles.map(s => `<tr><th>${esc(nice(s))}</th>${a.themes.map(t => { const c = m[s + "|" + t];
+      return c ? `<td data-s="${esc(s)}" data-t="${esc(t)}" title="${esc(nice(s))} × ${esc(nice(t))}"><img loading="lazy" src="${c.thumb}" alt=""><span>${c.n}</span></td>` : `<td style="cursor:default;opacity:.35"></td>`; }).join("")}</tr>`).join("")}
+    </tbody></table></div>`;
+  $("#body").querySelectorAll("td[data-s]").forEach(td => td.onclick = () => go({tab: "galerie", f: {style: td.dataset.s, theme: td.dataset.t}, series: 0}));
+}
+
+// ---------- viewer ----------
+let cur = -1, curAsset = null;
+// the viewer browses its own list: the gallery (S.cards, can grow), a home strip, or the shelf
+let V = {list: null, gallery: true};
+function viewList(list, n, gallery){ V = {list, gallery}; openViewer(n); }
+function hl(text){
+  const words = S.q.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(w => w.length > 1);
+  let h = esc(text);
+  if (!words.length) return h;
+  const re = new RegExp("\\b(" + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|") + ")[\\p{L}\\p{N}]*", "giu");
+  return h.replace(re, m => `<mark>${m}</mark>`);
+}
+async function openViewer(n, assetIdx){
+  const list = V.gallery ? S.cards : V.list;
+  if (V.gallery && n >= S.cards.length && S.cards.length < S.total) await loadCards(true);
+  if (assetIdx == null && (n < 0 || n >= (V.gallery ? S.cards : list).length)) return;
+  const card = (V.gallery ? S.cards : list)[n];
+  const i = assetIdx ?? card?.i; if (i == null) return;
+  cur = n;
+  const a = await api("/api/asset/" + i);
+  curAsset = a;
+  const big = $("#big");
+  big.onerror = () => { if (!big.dataset.f) { big.dataset.f = 1; big.src = "/library/catalog/medium/" + a.id + ".webp"; } };
+  delete big.dataset.f; big.alt = nice(a.subject || a.type); big.src = a.path;
+  const fav = !!shelf[a.id];
+  const an = a.anatomy;
+  const row = (k, label, v) => v ? `<dt>${label}</dt><dd><button data-k="${k}" data-v="${esc(v)}">${esc(nice(v))}</button></dd>` : "";
+  $("#side").innerHTML = `<div class="top"><div><div class="kind">${esc(nice(a.type))}</div><h2>${esc(nice(a.subject || an.theme))}</h2></div><button class="x" id="x" title="Fermer (Échap)">×</button></div>
+    <blockquote>${hl(a.prompt)}</blockquote>
+    <div class="acts"><button id="cp">Copier le prompt</button><button id="rmx">Remixer</button><button id="fv" class="${fav ? "on" : ""}">${fav ? "★ Sur l'étagère" : "☆ Étagère"}</button><a href="${a.path}" target="_blank">Ouvrir</a>${a.sidecar ? `<a href="${a.sidecar}" target="_blank">Métadonnées</a>` : ""}</div>
+    <dl class="anat">${row("type", "Type", a.type)}${row("style", "Style", an.style)}${row("theme", "Thème", an.theme)}${row("palette", "Palette", an.palette)}
+      ${row("lighting", "Lumière", an.lighting)}${row("framing", "Cadrage", an.framing)}${row("mood", "Ambiance", an.mood)}${row("detail", "Détail", an.detail)}
+      <dt>Couleurs</dt><dd class="sw">${(a.colours || []).map(c => `<i style="background:${c}" title="${c}"></i>`).join("")}</dd>
+      <dt>Format</dt><dd>${a.width} × ${a.height}</dd></dl>
+    ${a.series.length > 1 ? `<h4>La série · ${a.series.length} variations du même prompt</h4><div class="strip">${a.series.map(c => `<div data-i="${c.i}" class="${c.i === a.i ? "cur" : ""}" style="background-image:url('${c.thumb}')"></div>`).join("")}</div>` : ""}
+    <h4>Images proches</h4><div class="strip" id="sim"><span style="color:var(--dim);font-size:12px">recherche…</span></div>
+    <div class="foot">${esc(a.id)} · ${esc((a.created || "").replace("T", " ").slice(0, 16))}</div>`;
+  $("#lb").classList.add("open");
+  $("#x").onclick = closeViewer;
+  $("#cp").onclick = () => navigator.clipboard.writeText(a.prompt).then(() => toast("Prompt copié"));
+  $("#fv").onclick = () => toggleFav(a);
+  $("#rmx").onclick = () => remix(a);
+  $("#side").querySelectorAll(".anat button").forEach(b => b.onclick = () => { closeViewer(); go({f: {[b.dataset.k]: b.dataset.v}, q: "", salle: S.salle}); });
+  $("#side").querySelectorAll(".strip:not(#sim) div").forEach(d => d.onclick = () => openViewer(cur, +d.dataset.i));
+  const sim = await api("/api/similar/" + a.i, {k: 9});
+  if (curAsset !== a) return;
+  $("#sim").innerHTML = sim.cards.length ? sim.cards.map(s => `<div data-i="${s.card.i}" title="${esc(nice(s.card.subject))}" style="background-image:url('${s.card.thumb}')"></div>`).join("") : `<span style="color:var(--dim);font-size:12px">indisponible</span>`;
+  $("#sim").querySelectorAll("div").forEach(d => d.onclick = () => openViewer(cur, +d.dataset.i));
+}
+function closeViewer(){ $("#lb").classList.remove("open"); cur = -1; curAsset = null; }
+function toggleFav(a){
+  if (shelf[a.id]) { delete shelf[a.id]; toast("Retiré de l'étagère"); }
+  else { shelf[a.id] = {i: a.i, thumb: "/library/catalog/thumbs/" + a.id + ".webp", prompt: a.prompt, type: a.type, path: a.path}; toast("Ajouté à l'étagère"); }
+  saveShelf(); if (curAsset) openViewer(cur, curAsset.i);
+}
+$("#prev").onclick = () => cur > 0 && openViewer(cur - 1);
+$("#next").onclick = () => openViewer(cur + 1);
+$("#lb").addEventListener("click", e => { if (e.target.classList.contains("stage")) closeViewer(); });
+
+// ---------- remix workshop ----------
+let TAX = null;
+const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
+function buildPrompt(t, v){
+  const spec = TAX.asset_types[v.type];
+  const parts = [cap(spec.phrase.replace("{k}", "1").replace("{subjects}", v.subject || "something")) + "."];
+  parts.push(`Style: ${TAX.styles[v.style]}.`, `Colour palette: ${v.palette}.`);
+  if (!TAX.flat_types.includes(v.type)) parts.push(`Lighting: ${v.lighting}. Framing: ${v.framing}. Mood: ${v.mood}.`);
+  parts.push(cap(v.detail) + ".");
+  if (spec.bg === "tile") parts.push("Full-frame, edge to edge, no vignette, no border, no focal object, perfectly tileable.");
+  parts.push(spec.text ? "Any text must be short, correctly spelled and fictional (no real brands); no watermark, no signature."
+                       : "No text, no letters, no watermark, no signature.");
+  return parts.join(" ");
+}
+async function remix(a){
+  if (!TAX) TAX = await fetch("/library/taxonomy.json").then(r => r.json());
+  const an = a.anatomy;
+  const fullTypes = Object.entries(TAX.asset_types).filter(([, v]) => !v.grid).map(([k]) => k).sort();
+  const v = {type: fullTypes.includes(a.type) ? a.type : fullTypes[0], subject: a.subject || "", style: an.style, palette: an.palette,
+             lighting: an.lighting || TAX.secondary.lighting[0], framing: an.framing || TAX.secondary.framing[0],
+             mood: an.mood || TAX.secondary.mood[0], detail: an.detail || TAX.secondary.detail[1], theme: an.theme};
+  const sel = (k, opts, label) => `<dt>${label}</dt><dd><select data-k="${k}">${opts.map(o => `<option value="${esc(o)}" ${o === v[k] ? "selected" : ""}>${esc(nice(o))}</option>`).join("")}</select></dd>`;
+  const subjects = Object.values(TAX.themes).flat();
+  $("#side").innerHTML = `<div class="top"><div><div class="kind">Atelier</div><h2>Remixer ce prompt</h2></div><button class="x" id="back" title="Retour">←</button></div>
+    <p style="color:var(--mut);font-size:13px">Changez une brique : le prompt se recompose avec le même gabarit que la collection.</p>
+    <dl class="anat remix">${sel("type", fullTypes, "Type")}
+      <dt>Sujet</dt><dd><input data-k="subject" list="subj" value="${esc(v.subject)}"><datalist id="subj">${subjects.map(x => `<option value="${esc(x)}">`).join("")}</datalist></dd>
+      ${sel("style", Object.keys(TAX.styles), "Style")}${sel("palette", TAX.secondary.palette, "Palette")}
+      ${sel("lighting", TAX.secondary.lighting, "Lumière")}${sel("framing", TAX.secondary.framing, "Cadrage")}
+      ${sel("mood", TAX.secondary.mood, "Ambiance")}${sel("detail", TAX.secondary.detail, "Détail")}
+      <dt>Format</dt><dd id="ar"></dd></dl>
+    <blockquote id="np"></blockquote>
+    <div class="acts"><button id="cp2">Copier le prompt</button><button id="look">Voir les images proches de cette idée</button><button id="rnd">Au hasard</button></div>`;
+  const upd = () => { $("#np").textContent = buildPrompt(TAX, v); $("#ar").textContent = TAX.asset_types[v.type].aspect; };
+  $("#side").querySelectorAll("[data-k]").forEach(el => el.oninput = () => { v[el.dataset.k] = el.value; upd(); });
+  $("#back").onclick = () => openViewer(cur, a.i);
+  $("#cp2").onclick = () => navigator.clipboard.writeText($("#np").textContent).then(() => toast("Prompt copié"));
+  $("#look").onclick = () => { const q = `${nice(v.type)} of ${v.subject}, ${nice(v.style)}, ${v.palette}, ${v.mood}`; closeViewer(); go({q, sem: 1, salle: "", f: {}, tab: "galerie"}); };
+  $("#rnd").onclick = () => { for (const k of ["style", "palette", "lighting", "framing", "mood"]) { const el = $(`#side [data-k=${k}]`); el.selectedIndex = Math.floor(Math.random() * el.options.length); v[k] = el.value; } upd(); };
+  upd();
+}
+
+// ---------- shelf drawer ----------
+function openShelf(){
+  const items = Object.entries(shelf);
+  $("#shelf").innerHTML = `<div class="side" style="padding:0;border:0;background:none"><div class="top"><h2>Étagère</h2><button class="x" id="sx">×</button></div></div>
+    <p style="color:var(--mut)">${items.length ? `${items.length} images gardées. Les prompts s'exportent en JSON.` : "Ajoutez des images depuis la visionneuse (touche F)."}</p>
+    ${items.length ? `<div class="acts"><button id="exp">Exporter les prompts</button><button id="clrs">Vider</button></div>` : ""}
+    ${items.map(([id, x]) => `<div class="it" data-i="${x.i}"><div style="background-image:url('${x.thumb}')"></div><p>${esc(x.prompt)}</p></div>`).join("")}`;
+  $("#shelf").classList.add("open");
+  $("#sx").onclick = () => $("#shelf").classList.remove("open");
+  const exp = $("#exp");
+  if (exp) exp.onclick = () => {
+    const blob = new Blob([JSON.stringify(items.map(([id, x]) => ({id, type: x.type, prompt: x.prompt, file: x.path})), null, 1)], {type: "application/json"});
+    const u = URL.createObjectURL(blob); Object.assign(document.createElement("a"), {href: u, download: "alexandrie-etagere.json"}).click(); URL.revokeObjectURL(u);
+  };
+  const c = $("#clrs"); if (c) c.onclick = () => { for (const k in shelf) delete shelf[k]; saveShelf(); openShelf(); };
+  $("#shelf").querySelectorAll(".it").forEach(d => d.onclick = () => { $("#shelf").classList.remove("open"); const list = items.map(([, x]) => ({i: x.i})); viewList(list, [...$("#shelf").querySelectorAll(".it")].indexOf(d), false); });
+}
+
+// ---------- search + keys ----------
+let qt;
+$("#q").addEventListener("input", e => { clearTimeout(qt); qt = setTimeout(() => go({q: e.target.value.trim(), tab: "galerie"}, true), 220); });
+document.addEventListener("keydown", e => {
+  const typing = document.activeElement === $("#q");
+  if ($("#lb").classList.contains("open")) {
+    if (e.key === "Escape") closeViewer();
+    else if (e.key === "ArrowRight") openViewer(cur + 1);
+    else if (e.key === "ArrowLeft" && cur > 0) openViewer(cur - 1);
+    else if ((e.key === "f" || e.key === "F") && curAsset) toggleFav(curAsset);
+    else if (e.key === "c" && curAsset) navigator.clipboard.writeText(curAsset.prompt).then(() => toast("Prompt copié"));
+    else if (e.key === "r" && curAsset && !document.activeElement?.closest?.(".remix")) remix(curAsset);
+    return;
+  }
+  if (e.key === "?" && !typing) $("#help").classList.toggle("open");
+  if (e.key === "/" && !typing) { e.preventDefault(); $("#q").focus(); }
+  if (e.key === "Escape") { $("#shelf").classList.remove("open"); $("#help").classList.remove("open"); document.querySelectorAll(".pop.open").forEach(p => p.classList.remove("open")); }
+});
+
+$("#help").onclick = () => $("#help").classList.remove("open");
+
+// ---------- boot ----------
+api("/api/salles").then(s => { SALLES = s; readHash(); render(); });
+</script>
+</body>
+</html>

@@ -1,0 +1,3 @@
+# ADR 0010 — More full-frame images
+
+At the operator's request, the sampler multiplies the score of single-image types (scenes, landscapes, posters, artworks…) by the `single_boost` setting, set to 1.5. Simulated over 1,500 jobs, full-frame requests rise from 64 % to 80 % (64 % is already the baseline, since 34 of the 53 types are full-frame). Grids keep about 20 % of requests, and those still produce most of the asset volume. The coverage penalties still apply, so variety inside the full-frame types is preserved. The trade-off: each full-frame request yields 6 assets instead of 54 to 96 for a grid sheet. The total asset count therefore grows more slowly, while the number of complete images grows faster.

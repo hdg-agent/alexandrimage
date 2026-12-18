@@ -1,0 +1,25 @@
+# Python / tooling
+.venv/
+__pycache__/
+*.pyc
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
+# Rust
+explorer/target/
+
+# Runtime state: SQLite queue, logs, locks and the API key (state/openrouter.key)
+/state/
+.env
+*.key
+
+# Generated data (ADR 0008): the library, its index and catalogue stay on disk, never in git.
+# The small sample under demo/ is the only exception.
+/library/
+/reports/
+limits/out/
+limits/report.md
+limits/report.html
+limits/results.json
+/recon/

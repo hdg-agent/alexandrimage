@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Alexandrie</title>
+<style>
+:root{--bg:#f5f5f2;--panel:#fff;--fg:#1c1c1a;--mut:#6d6d67;--bd:#e0e0da;--acc:#2f6fdb;--chk:#ebebe6;--sh:0 1px 2px rgba(0,0,0,.06)}
+@media (prefers-color-scheme:dark){:root{--bg:#141413;--panel:#1e1e1c;--fg:#ececea;--mut:#9b9b95;--bd:#33332f;--acc:#7aa7ff;--chk:#262624;--sh:none}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--fg)}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--bd);padding:10px 16px}
+.top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+h1{font-size:16px;margin:0;font-weight:650}
+#count{color:var(--mut);font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.seg button{border:0;background:var(--panel);color:var(--fg);padding:6px 12px;font:inherit;cursor:pointer}
+.seg button+button{border-left:1px solid var(--bd)}
+.seg button.on{background:var(--acc);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+select,input[type=search]{font:inherit;padding:6px 8px;border:1px solid var(--bd);border-radius:8px;background:var(--panel);color:var(--fg);max-width:220px}
+input[type=search]{flex:1;min-width:180px;max-width:none}
+label.chk{display:inline-flex;gap:5px;align-items:center;color:var(--mut);white-space:nowrap}
+.sw{display:inline-flex;gap:4px}
+.sw span{width:20px;height:20px;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+.sw span.on{border-color:var(--acc)}
+button.link{border:0;background:none;color:var(--acc);font:inherit;cursor:pointer;padding:4px}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--tile,170px),1fr));gap:10px;padding:14px 16px 40px}
+figure{margin:0;background:var(--panel);border:1px solid var(--bd);border-radius:10px;overflow:hidden;cursor:zoom-in;box-shadow:var(--sh);transition:transform .12s}
+figure:hover{transform:translateY(-2px)}
+figure .im{aspect-ratio:1;background:repeating-conic-gradient(var(--chk) 0 25%,transparent 0 50%) 0 0/14px 14px;display:flex}
+figure img{width:100%;height:100%;object-fit:contain;display:block}
+figure.full img{object-fit:cover}
+figcaption{padding:6px 8px;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+figure.rej{opacity:.45}
+#sentinel{height:1px}
+#empty{display:none;text-align:center;color:var(--mut);padding:60px 16px}
+/* viewer */
+#lb{position:fixed;inset:0;z-index:10;background:rgba(10,10,10,.92);display:none;grid-template-columns:1fr 320px;color:#eee}
+#lb.open{display:grid}
+#lb .stage{display:flex;align-items:center;justify-content:center;padding:24px;min-width:0;position:relative}
+#lb .stage img{max-width:100%;max-height:calc(100vh - 48px);object-fit:contain;background:repeating-conic-gradient(#2a2a2a 0 25%,#202020 0 50%) 0 0/16px 16px;border-radius:6px}
+#lb aside{background:#1b1b1a;padding:18px;overflow:auto;font-size:13px}
+#lb aside h2{font-size:15px;margin:0 0 10px}
+#lb dl{display:grid;grid-template-columns:90px 1fr;gap:4px 10px;margin:0 0 12px}
+#lb dt{color:#9a9a94}#lb dd{margin:0;word-break:break-word}
+#lb .prompt{background:#262624;border-radius:6px;padding:8px;color:#ccc;white-space:pre-wrap;font-size:12px}
+#lb a{color:#8fb4ff}
+#lb .nav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.1);border:0;color:#fff;font-size:26px;width:44px;height:64px;border-radius:8px;cursor:pointer}
+#lb .prev{left:10px}#lb .next{right:10px}
+#lb .close{position:absolute;top:10px;right:12px;background:none;border:0;color:#fff;font-size:26px;cursor:pointer}
+.dots{display:flex;gap:4px;margin:6px 0}.dots span{width:18px;height:18px;border-radius:4px;border:1px solid #444}
+@media (max-width:760px){#lb{grid-template-columns:1fr;grid-template-rows:1fr auto}#lb aside{max-height:40vh}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Alexandrie</h1>
+    <div class="seg" id="view">
+      <button data-v="all">Tout</button><button data-v="full">Images entières</button><button data-v="parts">Éléments découpés</button>
+    </div>
+    <span id="count"></span>
+    <span style="flex:1"></span>
+    <label class="chk">Taille <input type="range" id="size" min="110" max="360" value="170"></label>
+  </div>
+  <div class="filters">
+    <input type="search" id="q" placeholder="Rechercher : sujet, style, palette, couleur…">
+    <select id="type"></select><select id="style"></select><select id="theme"></select><select id="palette"></select>
+    <span class="sw" id="colours"></span>
+    <select id="sort">
+      <option value="new">Plus récents</option><option value="old">Plus anciens</option>
+      <option value="align">Meilleure adéquation au prompt</option><option value="rand">Aléatoire</option>
+    </select>
+    <label class="chk"><input type="checkbox" id="trans"> Transparents</label>
+    <label class="chk"><input type="checkbox" id="showdup"> Quasi-doublons</label>
+    <label class="chk"><input type="checkbox" id="showder"> Dérivés</label>
+    <label class="chk"><input type="checkbox" id="showrej"> Rejetés</label>
+    <button class="link" id="reset">Réinitialiser</button>
+  </div>
+</header>
+<main id="grid"></main>
+<div id="empty">Aucun résultat pour ces filtres.</div>
+<div id="sentinel"></div>
+<div id="lb">
+  <div class="stage">
+    <button class="close" title="Fermer (Échap)">×</button>
+    <button class="nav prev" title="Précédent (←)">‹</button>
+    <img id="lbimg" alt="">
+    <button class="nav next" title="Suivant (→)">›</button>
+  </div>
+  <aside id="lbinfo"></aside>
+</div>
+<script src="data.js"></script>
+<script>
+"use strict";
+const L = window.LIB || {prompts: [], rows: []};
+const COLOURS = {red:"#d64541",orange:"#e8853b",yellow:"#e8c93b",green:"#4caf50",cyan:"#2bb3c0",blue:"#3b6fe8",purple:"#8e5bd6",pink:"#e85ba8",white:"#f4f4f4",grey:"#9a9a9a",black:"#222"};
+const A = L.rows.map(r => ({id:r[0],path:r[1],type:r[2],style:r[3],theme:r[4],palette:r[5],subject:r[6],colour:r[7],
+  trans:!!r[8],flags:r[9],status:r[10],dup:!!r[11],der:!!r[12],w:r[13],h:r[14],align:r[15],created:r[16],prompt:r[17],full:!!r[18]}));
+A.forEach(a => { a.hay = [a.type,a.style,a.theme,a.palette,a.subject,a.colour,a.flags,a.id].join(" ").replace(/_/g," ").toLowerCase(); });
+const $ = id => document.getElementById(id);
+const nice = s => (s || "").replace(/_/g, " ");
+const st = {view:"all", colour:"", cur:[], shown:0};
+const PAGE = 300;
+
+function readHash(){ try { return Object.fromEntries(new URLSearchParams(location.hash.slice(1))); } catch { return {}; } }
+function writeHash(){
+  const p = new URLSearchParams();
+  for (const k of ["q","type","style","theme","palette","sort"]) if ($(k).value) p.set(k, $(k).value);
+  if (st.view !== "all") p.set("view", st.view);
+  if (st.colour) p.set("colour", st.colour);
+  history.replaceState(null, "", "#" + p.toString());
+}
+
+function base(){ // everything except the select being counted
+  const q = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+  return A.filter(a => (st.view === "all" || (st.view === "full") === a.full)
+    && ($("showrej").checked || a.status !== "rejected") && ($("showdup").checked || !a.dup)
+    && ($("showder").checked || !a.der) && (!$("trans").checked || a.trans)
+    && (!st.colour || a.colour === st.colour) && q.every(w => a.hay.includes(w)));
+}
+function fillSelect(id, key, label, pool){
+  const sel = $(id), cur = sel.value, counts = new Map();
+  for (const a of pool) counts.set(a[key], (counts.get(a[key]) || 0) + 1);
+  const opts = [...counts].filter(([v]) => v).sort((x, y) => nice(x[0]).localeCompare(nice(y[0])));
+  sel.innerHTML = `<option value="">${label}</option>` + opts.map(([v, n]) => `<option value="${v}">${nice(v)} (${n})</option>`).join("");
+  sel.value = counts.has(cur) ? cur : "";
+}
+function apply(){
+  const pool = base();
+  const keys = {type:"type", style:"style", theme:"theme", palette:"palette"};
+  const labels = {type:"Tous les types", style:"Tous les styles", theme:"Tous les thèmes", palette:"Toutes les palettes"};
+  for (const id in keys) { // counts reflect the other active filters
+    const others = pool.filter(a => Object.keys(keys).every(k => k === id || !$(k).value || a[keys[k]] === $(k).value));
+    fillSelect(id, keys[id], labels[id], others);
+  }
+  let cur = pool.filter(a => Object.keys(keys).every(k => !$(k).value || a[keys[k]] === $(k).value));
+  const s = $("sort").value;
+  if (s === "new") cur.sort((x, y) => y.created.localeCompare(x.created));
+  else if (s === "old") cur.sort((x, y) => x.created.localeCompare(y.created));
+  else if (s === "align") cur.sort((x, y) => y.align - x.align);
+  else { for (let i = cur.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cur[i], cur[j]] = [cur[j], cur[i]]; } }
+  st.cur = cur; st.shown = 0; $("grid").innerHTML = "";
+  $("count").textContent = `${cur.length.toLocaleString("fr-FR")} images sur ${A.length.toLocaleString("fr-FR")}`;
+  $("empty").style.display = cur.length ? "none" : "block";
+  more(); writeHash();
+}
+function more(){
+  const f = document.createDocumentFragment();
+  st.cur.slice(st.shown, st.shown + PAGE).forEach((a, k) => {
+    const e = document.createElement("figure");
+    e.className = (a.full ? "full " : "") + (a.status === "rejected" ? "rej" : "");
+    e.dataset.i = st.shown + k;
+    e.innerHTML = `<div class="im"><img loading="lazy" decoding="async" src="thumbs/${a.id}.webp" alt=""></div><figcaption>${nice(a.subject || a.theme)} · ${nice(a.style)}</figcaption>`;
+    f.appendChild(e);
+  });
+  $("grid").appendChild(f); st.shown += PAGE;
+}
+
+// viewer
+let li = -1;
+function show(i){
+  if (i < 0 || i >= st.cur.length) return;
+  li = i; const a = st.cur[i];
+  while (st.shown <= i) more();
+  $("lbimg").src = "../../" + a.path;
+  const sidecar = a.path.replace(/\.[a-z]+$/, ".json");
+  $("lbinfo").innerHTML = `<h2>${nice(a.subject || a.theme)}</h2><dl>
+    <dt>Type</dt><dd>${nice(a.type)}</dd><dt>Style</dt><dd>${nice(a.style)}</dd><dt>Thème</dt><dd>${nice(a.theme)}</dd>
+    <dt>Palette</dt><dd>${a.palette}</dd><dt>Taille</dt><dd>${a.w} × ${a.h}${a.trans ? " · transparent" : ""}</dd>
+    <dt>Statut</dt><dd>${a.status}${a.dup ? " · quasi-doublon" : ""}${a.der ? " · dérivé" : ""}${a.flags ? " · " + a.flags : ""}</dd>
+    <dt>Adéquation</dt><dd>${a.align.toFixed(3)}</dd><dt>Créé</dt><dd>${a.created.replace("T", " ").slice(0, 16)}</dd>
+    <dt>Position</dt><dd>${i + 1} / ${st.cur.length}</dd></dl>
+    <div class="prompt">${(L.prompts[a.prompt] || "").replace(/</g, "&lt;")}</div>
+    <p><a href="../../${a.path}" target="_blank">Ouvrir le fichier</a> · <a href="../../${sidecar}" target="_blank">Métadonnées</a></p>
+    <p style="color:#9a9a94">${a.id}</p>`;
+  $("lb").classList.add("open");
+}
+function closeLb(){ $("lb").classList.remove("open"); li = -1; }
+$("grid").addEventListener("click", e => { const f = e.target.closest("figure"); if (f) show(+f.dataset.i); });
+document.querySelector("#lb .prev").onclick = () => show(li - 1);
+document.querySelector("#lb .next").onclick = () => show(li + 1);
+document.querySelector("#lb .close").onclick = closeLb;
+$("lb").addEventListener("click", e => { if (e.target.classList.contains("stage")) closeLb(); });
+document.addEventListener("keydown", e => {
+  if (li < 0) { if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); } return; }
+  if (e.key === "Escape") closeLb(); else if (e.key === "ArrowRight") show(li + 1); else if (e.key === "ArrowLeft") show(li - 1);
+});
+
+// controls
+$("colours").innerHTML = Object.entries(COLOURS).map(([k, c]) => `<span title="${k}" data-c="${k}" style="background:${c}"></span>`).join("");
+$("colours").onclick = e => { const c = e.target.dataset.c; if (!c) return; st.colour = st.colour === c ? "" : c;
+  [...$("colours").children].forEach(s => s.classList.toggle("on", s.dataset.c === st.colour)); apply(); };
+$("view").onclick = e => { const v = e.target.dataset.v; if (!v) return; st.view = v;
+  [...$("view").children].forEach(b => b.classList.toggle("on", b.dataset.v === v)); apply(); };
+for (const id of ["type","style","theme","palette","sort","trans","showdup","showder","showrej"]) $(id).onchange = apply;
+let t; $("q").oninput = () => { clearTimeout(t); t = setTimeout(apply, 150); };
+$("size").oninput = () => { document.documentElement.style.setProperty("--tile", $("size").value + "px"); try { localStorage.setItem("tile", $("size").value); } catch {} };
+$("reset").onclick = () => { for (const k of ["q","type","style","theme","palette"]) $(k).value = ""; $("sort").value = "new";
+  st.colour = ""; st.view = "all"; [...$("colours").children].forEach(s => s.classList.remove("on"));
+  [...$("view").children].forEach(b => b.classList.toggle("on", b.dataset.v === "all")); apply(); };
+new IntersectionObserver(es => { if (es[0].isIntersecting && st.shown < st.cur.length) more(); }, {rootMargin: "800px"}).observe($("sentinel"));
+
+// initial state from URL hash
+const h = readHash();
+try { const ts = localStorage.getItem("tile"); if (ts) { $("size").value = ts; $("size").oninput(); } } catch {}
+st.view = h.view || "all"; st.colour = h.colour || "";
+[...$("view").children].forEach(b => b.classList.toggle("on", b.dataset.v === st.view));
+[...$("colours").children].forEach(s => s.classList.toggle("on", s.dataset.c === st.colour));
+$("q").value = h.q || ""; $("sort").value = h.sort || "new";
+apply();
+for (const k of ["type","style","theme","palette"]) if (h[k]) $(k).value = h[k];
+if (["type","style","theme","palette"].some(k => h[k])) apply();
+</script>
+</body>
+</html>

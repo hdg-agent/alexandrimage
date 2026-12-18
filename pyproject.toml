@@ -1,0 +1,73 @@
+[project]
+name = "assetlib"
+version = "0.1.0"
+description = "Zero-cost image library pipeline using free OpenRouter models, with a cost guard, CLIP curation and a local explorer"
+readme = "README.md"
+authors = [
+    { name = "hdg-zero", email = "hdg-zero@pm.me" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.28.1",
+    "imagehash>=4.3.2",
+    "numpy>=2.5.5",
+    "pillow>=13.0.0",
+    "pydantic>=2.14.4",
+    "pyyaml>=6.0.4",
+    "rich>=15.0.0",
+    "scipy>=1.18.1",
+    "tenacity>=9.2.1",
+    "typer>=0.29.2",
+    "open-clip-torch>=4.2.2",
+    "torch>=2.15.0",
+    "torchvision>=0.29.2",
+]
+
+[project.scripts]
+assetlib = "assetlib.cli:main"
+
+[build-system]
+requires = ["uv_build>=0.11.28,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "ruff>=0.17.6",
+    "types-pyyaml>=6.0.12.20261122",
+]
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+torchvision = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF"]
+ignore = ["RUF001", "RUF002", "RUF003", "SIM105", "E501"]
+
+[tool.mypy]
+strict = true
+python_version = "3.12"
+files = ["src/assetlib/guard.py", "src/assetlib/client.py", "src/assetlib/db.py", "src/assetlib/scheduler.py", "src/assetlib/sampler.py", "src/assetlib/slicer.py", "src/assetlib/storage.py", "src/assetlib/daemon.py", "src/assetlib/config.py"]
+
+[[tool.mypy.overrides]]
+module = ["scipy.*", "open_clip.*", "imagehash.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"

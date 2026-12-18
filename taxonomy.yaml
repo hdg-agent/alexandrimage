@@ -1,0 +1,172 @@
+# Taxonomy v3 — coverage cell = (asset_type, style, theme).
+# palette / lighting / framing / detail / mood are secondary axes sampled per job (tracked for entropy).
+# Incompatibilities are declared at the bottom; the sampler never produces an excluded combination.
+version: 3
+
+asset_types:
+  icons:            {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} distinct app icons, each depicting {subjects}"}
+  pictograms:       {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} distinct single-colour pictograms representing {subjects}"}
+  emojis:           {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} distinct expressive emoji-style faces and symbols related to {subjects}"}
+  stickers:         {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} die-cut stickers with white outline, depicting {subjects}"}
+  objects_props:    {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} isolated game props and objects: {subjects}"}
+  ui_elements:      {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} game/app UI elements (buttons, frames, badges, sliders, panels) themed around {subjects}"}
+  badges_emblems:   {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} abstract emblems and badges inspired by {subjects}, no lettering"}
+  sprites_2d:       {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a sprite sheet of {k} separate 2D game sprites: {subjects}"}
+  isometric_assets: {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} isometric game assets: {subjects}"}
+  characters:       {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} different full-body characters: {subjects}"}
+  creatures:        {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} different creatures: {subjects}"}
+  vehicles:         {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} different vehicles: {subjects}"}
+  mascots:          {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} friendly brand mascots based on {subjects}"}
+  avatars:          {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} profile avatar portraits, head and shoulders, of {subjects}"}
+  architecture:     {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} isolated buildings and structures: {subjects}"}
+  scene_illustrations: {grid: null, aspect: "3:2", bg: scene, phrase: "a detailed scene illustration of {subjects}"}
+  landscapes:       {grid: null, aspect: "16:9", bg: scene, phrase: "a wide landscape environment featuring {subjects}"}
+  backgrounds:      {grid: null, aspect: "16:9", bg: scene, phrase: "a clean wallpaper background inspired by {subjects}, with empty space for content"}
+  mobile_wallpapers: {grid: null, aspect: "9:16", bg: scene, phrase: "a vertical phone wallpaper inspired by {subjects}"}
+  banners_headers:  {grid: null, aspect: "2:1", bg: scene, phrase: "a website hero banner illustration about {subjects}, no text"}
+  textures:         {grid: null, aspect: "1:1", bg: tile, phrase: "a seamless tileable texture of {subjects}, flat top-down view, uniform lighting, edges wrap perfectly"}
+  patterns:         {grid: null, aspect: "1:1", bg: tile, phrase: "a seamless repeating decorative pattern of {subjects}, edges wrap perfectly"}
+  tilesets:         {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a 2D game tileset with {k} separate square tiles: {subjects}"}
+  maps:             {grid: null, aspect: "4:3", bg: scene, phrase: "a decorative fantasy-style map of a region featuring {subjects}, no labels"}
+  decorative_diagrams: {grid: null, aspect: "4:3", bg: scene, phrase: "a decorative infographic-style diagram illustration about {subjects}, no readable text"}
+  empty_states:     {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} small spot illustrations for app empty states, about {subjects}"}
+  logo_marks:       {grid: [3, 3], aspect: "1:1", bg: plain, phrase: "a set of {k} abstract logo marks (symbols only, no letters) evoking {subjects}"}
+  cards_frames:     {grid: [2, 2], aspect: "1:1", bg: plain, phrase: "a set of {k} ornamental card frames and borders themed on {subjects}, empty centre"}
+
+  # full-frame images (added 2026-11-25 at operator request, ADR 0006)
+  posters:          {grid: null, aspect: "2:3", bg: scene, phrase: "a striking full-bleed art poster about {subjects}, bold graphic composition"}
+  art_prints:       {grid: null, aspect: "4:5", bg: scene, phrase: "a gallery-quality artwork depicting {subjects}, museum fine-art piece"}
+  abstract_art:     {grid: null, aspect: "1:1", bg: scene, phrase: "an abstract artwork inspired by {subjects}, expressive shapes and colour fields"}
+  portraits:        {grid: null, aspect: "4:5", bg: scene, phrase: "an expressive portrait artwork of a person connected with {subjects}"}
+  still_life:       {grid: null, aspect: "4:5", bg: scene, phrase: "a still life composition arranged around {subjects}"}
+  album_covers:     {grid: null, aspect: "1:1", bg: scene, phrase: "a square album cover artwork evoking {subjects}"}
+  book_covers:      {grid: null, aspect: "2:3", bg: scene, phrase: "an illustrated book cover artwork featuring {subjects}, space for a title left empty"}
+  cityscapes:       {grid: null, aspect: "16:9", bg: scene, phrase: "a sweeping cityscape or village view featuring {subjects}"}
+  panoramas:        {grid: null, aspect: "2:1", bg: scene, phrase: "an epic panoramic vista featuring {subjects}"}
+  postcards:        {grid: null, aspect: "3:2", bg: scene, phrase: "a vintage travel postcard illustration featuring {subjects}"}
+  comic_panels:     {grid: null, aspect: "3:2", bg: scene, phrase: "a single dramatic comic-book panel showing {subjects}, no speech bubbles"}
+  concept_art:      {grid: null, aspect: "16:9", bg: scene, phrase: "a cinematic concept art keyframe of a world built around {subjects}"}
+  murals:           {grid: null, aspect: "2:1", bg: scene, phrase: "a large decorative mural painting celebrating {subjects}"}
+
+  # poster families (2026-11-25, ADR 0009); text: true allows short fictional typography
+  poster_advertising: {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "a polished advertising poster for a fictional product related to {subjects}, with a short catchy headline"}
+  poster_decor:     {grid: null, aspect: "3:4", bg: scene, phrase: "a decorative wall-art poster for home interiors featuring {subjects}"}
+  poster_fashion:   {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "a high-fashion editorial campaign poster inspired by {subjects}, with a fictional label name"}
+  poster_movie:     {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "a cinematic movie poster for a fictional film about {subjects}, with a title and credits block"}
+  poster_travel:    {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "a vintage travel poster advertising a fictional destination known for {subjects}"}
+  poster_event:     {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "a concert or festival poster for a fictional event themed on {subjects}, with date and lineup typography"}
+  poster_typographic: {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "a bold typographic poster built around a short fictional slogan about {subjects}"}
+  poster_infographic: {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "an educational illustrated poster explaining {subjects}, with short labels"}
+  poster_sports:    {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "a dynamic sports event poster featuring {subjects}, fictional team names"}
+  poster_food:      {grid: null, aspect: "2:3", bg: scene, text: true, phrase: "an appetising food and drink advertisement poster featuring {subjects}, fictional brand"}
+  poster_minimal:   {grid: null, aspect: "2:3", bg: scene, phrase: "a minimalist Swiss-style art poster abstracting {subjects}"}
+  poster_retro_ad:  {grid: null, aspect: "3:4", bg: scene, text: true, phrase: "a 1950s-style magazine advertisement for a fictional product linked to {subjects}"}
+
+styles:
+  photorealistic: "photorealistic, high detail product photography"
+  cinematic: "cinematic film still, dramatic composition, shallow depth of field"
+  flat_vector: "flat vector illustration, clean geometric shapes, no gradients"
+  line_art: "monoline line art, consistent stroke weight"
+  watercolor: "watercolor painting, soft washes, paper grain"
+  gouache: "gouache painting, matte opaque colours"
+  oil_painting: "oil painting, visible brush strokes"
+  ink: "ink drawing, bold brush ink, hatching"
+  engraving: "vintage copperplate engraving, fine cross-hatching"
+  pixel_8bit: "8-bit pixel art, very limited palette, chunky pixels"
+  pixel_16bit: "16-bit pixel art, SNES era, crisp pixels"
+  pixel_32bit: "32-bit detailed pixel art, rich shading"
+  voxel: "voxel art, cubic 3D blocks"
+  low_poly: "low-poly 3D render, faceted surfaces"
+  clay_3d: "soft 3D clay render, rounded shapes, studio lighting"
+  isometric_3d: "isometric 3D render, 30 degree angle"
+  paper_cut: "layered paper-cut craft, soft shadows between layers"
+  collage: "mixed-media collage, cut magazine textures"
+  risograph: "risograph print, grainy two-colour overprint"
+  ukiyo_e: "ukiyo-e woodblock print style"
+  art_deco: "art deco, geometric elegance, gold accents"
+  art_nouveau: "art nouveau, flowing organic lines, ornamental"
+  bauhaus: "Bauhaus, primary colours, basic geometric forms"
+  memphis: "Memphis design, bold patterns, squiggles, 1980s"
+  synthwave: "synthwave, neon grid, retro-futuristic sunset"
+  cyberpunk: "cyberpunk, neon-lit, high-tech gritty"
+  solarpunk: "solarpunk, lush greenery merged with clean technology"
+  dark_fantasy: "dark fantasy, moody, gothic detail"
+  cartoon: "cartoon, bold outlines, playful exaggeration"
+  anime: "anime cel-shaded illustration"
+  blueprint: "technical blueprint drawing, white lines on blue"
+  technical_sketch: "technical pencil sketch with construction lines"
+  minimalist: "minimalist, very few elements, generous negative space"
+  brutalist: "brutalist graphic design, raw heavy shapes"
+  glassmorphism: "glassmorphism, frosted translucent glass, soft blur"
+  neon: "glowing neon tubes on dark backdrop"
+  stained_glass: "stained glass, lead lines, luminous colour"
+  mosaic: "tile mosaic, small tesserae"
+  embroidery: "embroidered textile, visible stitches"
+  claymation_stopmotion: "stop-motion plasticine look"
+  children_book: "children's book illustration, warm and gentle"
+  comic_book: "comic book, halftone dots, inked outlines"
+  chalk: "chalk drawing on blackboard"
+  holographic: "iridescent holographic foil"
+
+themes:
+  nature:        [oak tree, mushroom, fern, river stone, wildflower, pinecone, bird nest, waterfall, beehive, sunflower, cactus, autumn leaf]
+  science_fiction: [space station, laser pistol, robot drone, hover car, alien plant, energy core, teleporter pad, cryo pod, mech suit, star map, plasma cell, data chip]
+  fantasy:       [wizard staff, dragon egg, enchanted sword, potion bottle, crystal ball, spell book, elven bow, treasure chest, magic rune stone, griffin feather, fairy lantern, goblin mask]
+  medieval:      [castle tower, knight helmet, shield, catapult, blacksmith anvil, tavern sign, banner flag, crossbow, chain mail, quill and scroll, market cart, jousting lance]
+  urban_contemporary: [street lamp, bicycle, food truck, subway entrance, coffee cup, smartphone, skateboard, graffiti wall, apartment block, taxi, bus stop, rooftop garden]
+  underwater:    [coral reef, octopus, diving helmet, sunken ship, jellyfish, sea turtle, treasure pearl, submarine, kelp forest, anglerfish, seahorse, starfish]
+  space:         [planet with rings, astronaut, rocket, comet, satellite, nebula, lunar rover, black hole, space telescope, meteor, moon base, constellation]
+  retro_50s_90s: [jukebox, cassette tape, arcade cabinet, rotary phone, diner booth, vinyl record, CRT television, roller skates, boombox, polaroid camera, floppy disk, neon motel sign]
+  industrial:    [factory chimney, gear wheel, steam pipe, crane, conveyor belt, oil barrel, wrench, steel beam, pressure gauge, forklift, welding mask, rail wagon]
+  culinary:      [croissant, sushi roll, ramen bowl, pizza slice, cheese wheel, taco, macarons, espresso cup, chef knife, spice jars, fresh bread, fruit tart]
+  sports:        [football, basketball hoop, tennis racket, surfboard, ski goggles, boxing gloves, running shoes, trophy cup, bicycle helmet, climbing carabiner, golf club, hockey stick]
+  science:       [microscope, DNA helix, test tube rack, atom model, telescope, petri dish, magnet, beaker, fossil, periodic element block, circuit board, weather balloon]
+  music:         [electric guitar, grand piano, drum kit, saxophone, headphones, vinyl turntable, violin, microphone, synthesizer, metronome, accordion, trumpet]
+  tech_computing: [laptop, server rack, keyboard, cloud network, cpu chip, router, smartwatch, VR headset, robot arm, cursor and window, database cylinder, drone]
+  world_mythologies: [norse longship, egyptian scarab, greek temple column, japanese torii gate, aztec sun stone pattern, celtic knot, chinese dragon, west african adinkra symbol, polynesian outrigger canoe, indian lotus, andean condor, slavic firebird]
+  seasons:       [spring blossom, summer beach umbrella, autumn pumpkin, winter snowman, rain umbrella, snowflake, harvest basket, ice skates, kite, falling leaves, sun hat, cozy scarf]
+  festivities:   [lantern festival lantern, fireworks, gift box, birthday cake, carnival mask, paper garland, string lights, candle, confetti popper, piñata, decorated tree, mooncake]
+  farm_rural:    [red barn, tractor, chicken, windmill, hay bale, scarecrow, milk churn, beehive box, sheep, vegetable crate, wooden fence, well]
+  medical_health: [stethoscope, first aid kit, pill bottle, heart symbol, wheelchair, bandage, thermometer, syringe, hospital bed, tooth, yoga mat, water bottle]
+  travel_tourism: [suitcase, passport, airplane, hotel key, map pin, camera, compass, hot air balloon, train ticket, beach hut, mountain cabin, tent]
+  office_business: [briefcase, desk lamp, calendar, chart board, coffee mug, sticky notes, stapler, filing cabinet, handshake, presentation easel, piggy bank, envelope]
+  education:     [school backpack, pencil, globe, chalkboard, graduation cap, open book, abacus, ruler, crayons, school bus, alarm clock, microscope slide]
+  pets_animals:  [cat, dog, rabbit, parrot, goldfish, hamster, fox, owl, panda, elephant, penguin, hedgehog]
+  steampunk:     [brass goggles, airship, pocket watch, clockwork bird, steam engine, top hat with gears, mechanical arm, copper telescope, pressure valve, cog lantern, tesla coil, gyrocopter]
+  post_apocalyptic: [gas mask, rusty car, scavenged backpack, barricade, ruined skyscraper, water purifier, radio, makeshift shelter, crowbar, overgrown highway, solar scrap panel, survivor camp fire]
+  horror_halloween: [haunted house, jack-o-lantern, ghost, black cat, cauldron, candelabra, bat, tombstone, spider web, witch hat, raven, old mirror]
+  garden_plants: [watering can, potted monstera, bonsai, rose, garden gnome, seed packet, greenhouse, shovel, lavender, tulip bed, compost bin, birdhouse]
+  ocean_coast:   [lighthouse, sailboat, seagull, beach shells, fishing net, harbor crane, life ring, surf wave, pier, crab, buoy, sandcastle]
+  desert_arid:   [camel, sand dune, oasis palm, canyon arch, desert fox, cactus flower, nomad tent, sandstorm, ancient ruin, scorpion, mesa, water skin]
+  arctic_polar:  [igloo, polar bear, sled, aurora, ice crystal, penguin, snow mobile, research station, walrus, frozen lake, husky, glacier]
+  energy_ecology: [wind turbine, solar panel, recycling bin, electric car charger, tree seedling, battery, water drop, hydro dam, bike lane, compost, leaf with plug, heat pump]
+  fashion:       [sneaker, handbag, sunglasses, wristwatch, high heel, denim jacket, hat, necklace, perfume bottle, scarf, sewing machine, mannequin]
+
+secondary:
+  palette: [monochrome, pastel, saturated vivid, dark moody, complementary, earth tones, neon on black, warm autumn, cool blues, black and white]
+  lighting: [soft studio lighting, golden hour, overcast diffuse, dramatic rim light, flat even lighting, moonlight, neon glow, backlit silhouette]
+  framing: [centered, three-quarter view, front view, top-down, low angle, wide establishing, close-up]
+  detail: [minimal detail, moderate detail, highly detailed]
+  mood: [cheerful, calm, mysterious, epic, cozy, eerie, playful, serene]
+
+# Lighting/framing are ignored for flat types (still recorded); see sampler.
+flat_types: [icons, pictograms, emojis, stickers, ui_elements, badges_emblems, logo_marks, patterns, textures, tilesets]
+
+incompatible:
+  # style -> asset types it should not be combined with
+  style_asset:
+    photorealistic: [pictograms, emojis, logo_marks, ui_elements, tilesets, decorative_diagrams]
+    cinematic: [pictograms, emojis, icons, logo_marks, ui_elements, tilesets, stickers, patterns, textures, decorative_diagrams, cards_frames]
+    blueprint: [emojis, stickers, avatars, mascots]
+    engraving: [emojis, ui_elements]
+    chalk: [ui_elements, tilesets]
+    glassmorphism: [textures, tilesets, maps, sprites_2d]
+    claymation_stopmotion: [pictograms, logo_marks, textures, patterns, maps]
+    embroidery: [ui_elements, tilesets]
+    pixel_8bit: [textures, decorative_diagrams]
+  # style -> palettes it should not be combined with
+  style_palette:
+    pixel_8bit: [pastel]
+    blueprint: [pastel, saturated vivid, warm autumn, earth tones, neon on black]
+    chalk: [neon on black]
+    neon: [pastel, earth tones, black and white]
